@@ -1,19 +1,26 @@
 part of 'register_cubit.dart';
 
-enum RegisterStatus { invalid, valid, submitting, success, failure }
+enum FormStatus { invalid, valid, validating, posting }
 
 class RegisterFormState extends Equatable {
-  final RegisterStatus status;
-  final String username;
-  final String email;
-  final String password;
+  final FormStatus status;
+  final bool isValid;
+  final UsernameInput username;
+  final EmailInput email;
+  final PasswordInput password;
 
-  const RegisterFormState({this.status = RegisterStatus.invalid, this.username = '', this.email = '', this.password = ''});
+  const RegisterFormState({
+    this.status = FormStatus.invalid,
+    this.isValid = false,
+    this.username = const UsernameInput.pure(),
+    this.email = const EmailInput.pure(),
+    this.password = const PasswordInput.pure(),
+  });
 
-  RegisterFormState copyWith({RegisterStatus? status, String? username, String? email, String? password}) {
-    return RegisterFormState(status: status ?? this.status, username: username ?? this.username, email: email ?? this.email, password: password ?? this.password);
+  RegisterFormState copyWith({FormStatus? status, UsernameInput? username, EmailInput? email, PasswordInput? password, bool? isValid}) {
+    return RegisterFormState(status: status ?? this.status, username: username ?? this.username, email: email ?? this.email, password: password ?? this.password, isValid: isValid ?? this.isValid);
   }
 
   @override
-  List<Object> get props => [status, username, email, password];
+  List<Object> get props => [status, isValid, username, email, password];
 }

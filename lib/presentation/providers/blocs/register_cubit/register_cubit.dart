@@ -1,13 +1,26 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:formz/formz.dart';
+
+import 'package:forms_app/infrastructure/inputs/inputs.dart';
 
 part 'register_state.dart';
 
 class RegisterFormCubit extends Cubit<RegisterFormState> {
   RegisterFormCubit() : super(const RegisterFormState());
 
-  void onSubmit() {
-    print('Submitting form with username: ${state.username}, email: ${state.email}, password: ${state.password}');
+  void onSubmit() async {
+    emit(
+      state.copyWith(
+        status: FormStatus.validating,
+        username: UsernameInput.dirty(state.username.value),
+        email: EmailInput.dirty(state.email.value),
+        password: PasswordInput.dirty(state.password.value),
+        isValid: Formz.validate([state.username, state.email, state.password]),
+      ),
+    );
+
+    print('Submitting form');
     // if (state.username.isEmpty || state.email.isEmpty || state.password.isEmpty) {
     //   emit(state.copyWith(status: RegisterStatus.invalid));
     //   return;
@@ -23,17 +36,20 @@ class RegisterFormCubit extends Cubit<RegisterFormState> {
   }
 
   void usernameChanged(String value) {
-    final newState = state.copyWith(username: value);
-    emit(newState.copyWith(username: value));
+    final username = UsernameInput.dirty(value);
+    final newState = state.copyWith(username: username, isValid: Formz.validate([username, state.email, state.password]));
+    emit(newState);
   }
 
   void emailChanged(String value) {
-    final newState = state.copyWith(email: value);
-    emit(newState.copyWith(email: value));
+    final email = EmailInput.dirty(value);
+    final newState = state.copyWith(email: email, isValid: Formz.validate([state.username, email, state.password]));
+    emit(newState);
   }
 
   void passwordChanged(String value) {
-    final newState = state.copyWith(password: value);
-    emit(newState.copyWith(password: value));
+    final password = PasswordInput.dirty(value);
+    final newState = state.copyWith(password: password, isValid: Formz.validate([state.username, state.email, password]));
+    emit(newState);
   }
 }

@@ -11,39 +11,52 @@ class CustomTextFormField extends StatelessWidget {
 
   const CustomTextFormField({super.key, this.label, this.hint, this.errorText, this.icon, this.obscureText = false, this.onChanged, this.validator});
 
+  static OutlineInputBorder _baseBorder(ColorScheme colors, Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(30),
+    borderSide: BorderSide(color: color),
+  );
+
+  static WidgetStateTextStyle _resolveTextStyle(TextTheme texts, ColorScheme colors) => WidgetStateTextStyle.resolveWith(
+    (states) => switch (states) {
+      _ when states.contains(WidgetState.error) => texts.bodyMedium!.copyWith(color: colors.error),
+      _ when states.contains(WidgetState.focused) => texts.bodyMedium!.copyWith(color: colors.primary),
+      _ => texts.bodyMedium!.copyWith(color: colors.secondary),
+    },
+  );
+
+  static Color _resolveColor(Set<WidgetState> states, ColorScheme colors) => switch (states) {
+    _ when states.contains(WidgetState.error) => colors.error,
+    _ when states.contains(WidgetState.focused) => colors.primary,
+    _ => colors.secondary,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final colorsStyles = Theme.of(context).colorScheme;
-    final textStyles = Theme.of(context).textTheme;
-
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(30),
-      borderSide: BorderSide(color: colorsStyles.secondary),
-    );
+    final colors = Theme.of(context).colorScheme;
+    final texts = Theme.of(context).textTheme;
+    final base = _baseBorder(colors, colors.secondary);
+    final textStyle = _resolveTextStyle(texts, colors);
 
     return TextFormField(
-      onChanged: (value) {
-        if (onChanged != null) onChanged!(value);
-      },
-      validator: (value) {
-        if (validator != null) return validator!(value);
-
-        if (value == null || value.isEmpty || value.trim().isEmpty) return 'Field is required';
-        return null;
-      },
+      onChanged: onChanged,
+      validator: validator,
       obscureText: obscureText,
       decoration: InputDecoration(
-        enabledBorder: border,
-        focusedBorder: border.copyWith(borderSide: BorderSide(color: colorsStyles.primary)),
-        errorBorder: border.copyWith(borderSide: BorderSide(color: colorsStyles.error)),
-        focusedErrorBorder: border.copyWith(borderSide: BorderSide(color: colorsStyles.error)),
-        focusColor: colorsStyles.primary,
+        enabledBorder: base,
+        focusedBorder: base.copyWith(borderSide: BorderSide(color: colors.primary)),
+        errorBorder: base.copyWith(borderSide: BorderSide(color: colors.error)),
+        focusedErrorBorder: base.copyWith(borderSide: BorderSide(color: colors.error)),
 
         isDense: true,
-        label: label != null ? Text(label!, style: textStyles.bodyMedium?.copyWith(color: colorsStyles.secondary)) : null,
-        hint: hint != null ? Text(hint!, style: textStyles.bodyMedium?.copyWith(color: colorsStyles.secondary)) : null,
-        error: errorText != null ? Text(errorText!, style: textStyles.bodyMedium?.copyWith(color: colorsStyles.error)) : null,
-        prefixIcon: icon != null ? Icon(icon!.icon, color: colorsStyles.secondary) : null,
+        labelText: label,
+        hintText: hint,
+        errorText: errorText,
+        prefixIcon: icon != null ? Icon(icon!.icon) : null,
+        prefixIconColor: WidgetStateColor.resolveWith((states) => _resolveColor(states, colors)),
+        labelStyle: textStyle,
+        floatingLabelStyle: textStyle,
+        hintStyle: textStyle,
+        errorStyle: texts.bodyMedium?.copyWith(color: colors.error),
       ),
     );
   }

@@ -7,5 +7,6 @@ final appRouter = GoRouter(
     GoRoute(path: '/', name: HomeScreen.name, builder: (context, state) => const HomeScreen()),
     GoRoute(path: '/cubits', name: CubitCounterScreen.name, builder: (context, state) => const CubitCounterScreen()),
     GoRoute(path: '/counter-bloc', name: BlocCounterScreen.name, builder: (context, state) => const BlocCounterScreen()),
+    GoRoute(path: '/register', name: RegisterScreen.name, builder: (context, state) => const RegisterScreen()),
   ],
 );

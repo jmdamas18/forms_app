@@ -16,6 +16,8 @@ class HomeScreen extends StatelessWidget {
           ListTile(title: const Text('Bloc Counter'), subtitle: const Text('Gestor de estado avanzado'), trailing: const Icon(Icons.arrow_forward_ios), onTap: () => context.push('/counter-bloc')),
 
           Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Divider()),
+
+          ListTile(title: const Text('Register'), subtitle: const Text('Formulario de registro'), trailing: const Icon(Icons.arrow_forward_ios), onTap: () => context.push('/register')),
         ],
       ),
     );
